@@ -22,9 +22,9 @@ st.set_page_config(page_title="Conditional Decay Logic Designer · Epigenuity LL
 st.title("Conditional Decay Logic - RNA AND-gate device designer")
 st.markdown("**Developed by Ravi Goyal, MD, PhD · Epigenuity LLC** &nbsp;·&nbsp; "
             "[github.com/goyal74/andgate-designer](https://github.com/goyal74/andgate-designer)")
-st.caption("Name a **disease-signal RNA** and a **target RNA to degrade**, and the tool designs an "
-           "RNA-only device that destroys the target **only in cells where the signal is present** — "
-           "then predicts its OFF (no signal) and ON (signal present) states. In-silico design only; "
+st.caption("Name the **condition** that marks the cells you want to target and the **gene** to switch off "
+           "in them — the tool designs an RNA device that degrades that gene **only in those cells**, then "
+           "predicts its OFF (no condition) and ON (condition present) behavior. In-silico design only; "
            "confirm experimentally.")
 
 
@@ -65,42 +65,44 @@ DEMO_TARG = "AUACCCUAAUGUGAUGAACAGGUUUACACGUGGGCAUAUUU"
 
 
 def _load_example():
-    st.session_state.tA_name = ""
-    st.session_state.tB_name = ""
-    st.session_state.tA_seq = DEMO_TRIG
-    st.session_state.tB_seq = DEMO_TARG
+    st.session_state.tA_name = "KRAS"
+    st.session_state.tB_name = "PLK1"
+    st.session_state.tA_seq = ""
+    st.session_state.tB_seq = ""
 
 
 with st.sidebar:
-    st.markdown("**The device degrades the target only in cells where the trigger is present** "
-                "(a two-input AND-gate). Give it both — by gene name or pasted sequence.")
+    st.markdown("**Kill one cell type, spare the rest.** Name the *condition* that marks the cells you "
+                "want to target, and the *gene* to switch off in them — the device acts **only** where the "
+                "condition is present.")
     st.button("⚡ Load an example", on_click=_load_example, use_container_width=True)
     st.divider()
 
-    st.subheader("① Trigger — the disease signal")
-    st.caption("A transcript found only in the diseased / target cells (e.g. an oncogenic driver, "
-               "a fusion, or a toxic repeat RNA). The device switches **ON only where this is detected**.")
-    tA_name = st.text_input("Trigger gene name (auto-fetch)", placeholder="e.g. KRAS", key="tA_name")
-    tA_seq = st.text_area("…or paste the trigger RNA", height=70, placeholder="ACGU…", key="tA_seq")
+    st.subheader("① Condition — which cells to target")
+    st.caption("A gene expressed (or a transcript present) **only in the cells you want to act on** — the "
+               "disease signal. The device turns ON only where this is detected.")
+    tA_name = st.text_input("Condition / marker gene", placeholder="e.g. KRAS", key="tA_name")
     st.divider()
 
-    st.subheader("② Target — what to degrade")
-    st.caption("The transcript to destroy — but **only in trigger-positive cells** "
-               "(e.g. an essential survival gene, or the disease driver itself).")
-    tB_name = st.text_input("Target gene name (auto-fetch)", placeholder="e.g. PLK1", key="tB_name")
-    tB_seq = st.text_area("…or paste the target / 3'UTR", height=70, placeholder="ACGU…", key="tB_seq")
+    st.subheader("② Gene to switch off")
+    st.caption("The gene the device degrades — **only in the cells above** "
+               "(e.g. an essential survival gene, to kill the targeted cells).")
+    tB_name = st.text_input("Target gene", placeholder="e.g. PLK1", key="tB_name")
     st.divider()
 
-    reco = st.slider("Recognition window (nt)", 10, 24, 16)
+    with st.expander("Advanced — paste RNA sequences / settings"):
+        tA_seq = st.text_area("Condition RNA (instead of a name)", height=64, key="tA_seq")
+        tB_seq = st.text_area("Target RNA / 3'UTR (instead of a name)", height=64, key="tB_seq")
+        reco = st.slider("Recognition window (nt)", 10, 24, 16)
     go = st.button("Design device", type="primary", use_container_width=True)
     st.caption("© 2026 Epigenuity LLC · MIT License")
 
 if go:
     with st.spinner("Resolving sequences…"):
-        trig = resolve(tA_seq, tA_name, "trigger")
-        targ = resolve(tB_seq, tB_name, "target")
+        trig = resolve(tA_seq, tA_name, "condition")
+        targ = resolve(tB_seq, tB_name, "target gene")
     if not trig or not targ:
-        st.error("Provide both a trigger and a target (name or sequence)."); st.stop()
+        st.error("Name both a condition gene and a target gene (or paste sequences under Advanced)."); st.stop()
     with st.spinner("Designing device and folding OFF/ON states…"):
         r = ad.design(trig, targ, reco=reco)
         import tempfile, json, os
@@ -127,14 +129,14 @@ if go:
     st.info("In-silico design + ON/OFF prediction only. The decay step is a Phase II wet-lab readout "
             "(Staufen-mediated decay precedent: Kim 2005; Gong & Maquat 2011). Confirm experimentally.")
 else:
-    st.write("**New here?** Click **⚡ Load an example** in the sidebar, then **Design device** — or fill "
-             "in your own two RNAs:")
+    st.write("**New here?** Click **⚡ Load an example** in the sidebar, then **Design device** — or name "
+             "your own two genes:")
     st.markdown(
-        "- **① Trigger** — the disease signal: a transcript present only in the cells you want to act on "
-        "(an oncogenic driver, a fusion, a toxic repeat RNA).\n"
-        "- **② Target** — what to degrade: the transcript to destroy, but only where the trigger is present "
-        "(an essential survival gene, or the driver itself).\n\n"
-        "The tool returns the designed RNA-only device, its predicted OFF/ON states, the trigger-dependent "
+        "- **① Condition** — which cells to target: a gene/transcript present only in the cells you want "
+        "to act on (an oncogenic driver, a fusion, a toxic repeat RNA).\n"
+        "- **② Gene to switch off** — what to degrade, but only in those cells (e.g. an essential survival "
+        "gene, to kill the targeted cells).\n\n"
+        "The tool returns the designed RNA-only device, its predicted OFF/ON states, the condition-dependent "
         "activation energy, single-nucleotide discrimination, and the 2×2 truth table.")
 
 st.divider()
