@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Conditional Decay Logic Designer: in-silico RNA AND-gate device design"
+authors:
+  - family-names: Goyal
+    given-names: Ravi
+    affiliation: "Epigenuity LLC"
+type: software
+license: MIT
+version: "1.0.0"
+date-released: "2026-06-12"
+repository-code: "https://github.com/goyal74/andgate-designer"
+keywords:
+  - RNA device
+  - conditional ribozyme
+  - AND-gate
+  - nonsense-mediated decay
+  - Staufen-mediated decay
