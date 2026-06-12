@@ -6,8 +6,7 @@
 > Developed by **Ravi Goyal, MD, PhD, Epigenuity LLC**. MIT License.
 
 Designs a protein-free RNA **AND-gate** device that degrades a target transcript
-**only where a disease-defining trigger RNA is present**. Enter a trigger (input A)
-and a target / 3′UTR (input B); the tool assembles a device whose hairpin-ribozyme
+**only where a disease-defining trigger RNA is present**. Name a disease-signal RNA (the trigger) and a target RNA to degrade; the tool assembles a device whose hairpin-ribozyme
 **critical stem is completed only by the trigger** (a sensing domain), fused to a
 **Staufen/STAU1-style decay adaptor** complementary to the target 3′UTR, then uses
 ViennaRNA to predict the **OFF** (no trigger) vs **ON** (trigger present) states.
