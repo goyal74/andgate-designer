@@ -1,5 +1,7 @@
 # Conditional Decay Logic Designer — in-silico RNA AND-gate device design
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20673364.svg)](https://doi.org/10.5281/zenodo.20673364)
+
 > Run it in your browser (no coding): **https://andgate-designer.streamlit.app**
 > Developed by **Ravi Goyal, MD, PhD, Epigenuity LLC**. MIT License.
 
